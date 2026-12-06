@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION["usu_id"])) {
+    header("Location: ../login/");
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -48,14 +55,14 @@
     <div class="br-sideleft overflow-y-auto">
       <label class="sidebar-label pd-x-15 mg-t-20">Navegación</label>
       <div class="br-sideleft-menu">
-        <a href="../../index.php" class="br-menu-link">
+        <a href="../HOME/" class="br-menu-link">
           <div class="br-menu-item">
             <i class="menu-item-icon icon ion-ios-home-outline tx-22"></i>
             <span class="menu-item-label">Dashboard</span>
           </div><!-- menu-item -->
         </a><!-- br-menu-link -->
        
-        <a href="#" class="br-menu-link">
+        <a href="#" class="br-menu-link active show-sub">
           <div class="br-menu-item">
             <i class="menu-item-icon icon ion-ios-filing-outline tx-24"></i>
             <span class="menu-item-label">Mantenimiento</span>
@@ -63,11 +70,16 @@
           </div><!-- menu-item -->
         </a><!-- br-menu-link -->
         <ul class="br-menu-sub nav flex-column">
-          <li class="nav-item"><a href="" class="nav-link">Productos</a></li>
-        
+          <li class="nav-item"><a href="../MntProducto/" class="nav-link active">Productos</a></li>
+          <li class="nav-item"><a href="../MntUsuario/" class="nav-link">Usuarios</a></li>
         </ul>
-     
-        
+
+        <a href="../../controller/logout.php" class="br-menu-link">
+          <div class="br-menu-item">
+            <i class="menu-item-icon icon ion-power tx-22"></i>
+            <span class="menu-item-label">Cerrar Sesión</span>
+          </div><!-- menu-item -->
+        </a><!-- br-menu-link -->
       </div><!-- br-sideleft-menu -->
 
       <label class="sidebar-label pd-x-15 mg-t-25 mg-b-20 tx-info op-9">Sistema de Ventas Uninorte</label>
@@ -260,12 +272,12 @@
             </a>
             <div class="dropdown-menu dropdown-menu-header wd-200">
               <ul class="list-unstyled user-profile-nav">
-                <li><a href=""><i class="icon ion-ios-person"></i> Edit Profile</a></li>
-                <li><a href=""><i class="icon ion-ios-gear"></i> Settings</a></li>
-                <li><a href=""><i class="icon ion-ios-download"></i> Downloads</a></li>
-                <li><a href=""><i class="icon ion-ios-star"></i> Favorites</a></li>
-                <li><a href=""><i class="icon ion-ios-folder"></i> Collections</a></li>
-                <li><a href=""><i class="icon ion-power"></i> Sign Out</a></li>
+                <li><a href=""><i class="icon ion-ios-person"></i> Editar Perfil</a></li>
+                <li><a href=""><i class="icon ion-ios-gear"></i> Ajustes</a></li>
+                <li><a href=""><i class="icon ion-ios-download"></i> Descargas</a></li>
+                <li><a href=""><i class="icon ion-ios-star"></i> Favoritos</a></li>
+                <li><a href=""><i class="icon ion-ios-folder"></i> Colecciones</a></li>
+                <li><a href="../../controller/logout.php"><i class="icon ion-power"></i> Cerrar Sesión</a></li>
               </ul>
             </div><!-- dropdown-menu -->
           </div><!-- dropdown -->
@@ -699,22 +711,12 @@
             <table id="producto_data" class="table display responsive nowrap">
               <thead>
                 <tr>
-                  <th class="wd-15p">Nombre Producto</th>
-                  <th class="wd-15p">Accion</th>
-                  <th class="wd-20p">Accion</th>
+                  <th class="wd-50p">Nombre Producto</th>
+                  <th class="wd-25p">Editar</th>
+                  <th class="wd-25p">Eliminar</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Gaseosa Coca Cola 2l</td>
-                  <td><button class="btn btn-primary">EDITAR</button></td>
-                  <td><button class="btn btn-danger">ELIMINAR</button></td>
-                </tr>
-                <tr>
-                  <td>Agua en Botella 1L</td>
-                  <td><button type="button" class="btn btn-primary btn-icon"><span class="fa fa-edit"></span></button></td>
-                  <td><button type="button" class="btn btn-danger btn-icon"><span class="fa fa-trash"></span></button></td>
-                </tr>
               </tbody>
             </table>
           </div><!-- table-wrapper -->

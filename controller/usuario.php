@@ -1,5 +1,4 @@
 <?php
-
 require_once("../config/conexion.php");
 require_once("../model/Usuario.php");
 
@@ -9,15 +8,14 @@ switch ($_GET["op"]) {
 
     case "listar":
         $datos = $usuario->get_usuario();
-        $data = Array();
+        $data = array();
 
-        foreach($datos as $row){
+        foreach ($datos as $row) {
             $sub_array = array();
-
-            $sub_array[] = $row["user_nom"];
-            $sub_array[] = '<button type="button" onClick="editar('.$row["usuario_id"].');" id="'.$row["usuario_id"].'" class="btn btn-outline-primary btn-icon"><div class="fa fa-edit"></div></button>';
-            $sub_array[] = '<button type="button" onClick="eliminar('.$row["usuario_id"].');" id="'.$row["usuario_id"].'" class="btn btn-outline-danger btn-icon"><div class="fa fa-trash"></div></button>';
-
+            $sub_array[] = $row["usu_nom"];
+            $sub_array[] = $row["usu_sesion"];
+            $sub_array[] = '<button type="button" onClick="editar(' . $row["usu_id"] . ');" id="' . $row["usu_id"] . '" class="btn btn-outline-primary btn-icon"><div class="fa fa-edit"></div></button>';
+            $sub_array[] = '<button type="button" onClick="eliminar(' . $row["usu_id"] . ');" id="' . $row["usu_id"] . '" class="btn btn-outline-danger btn-icon"><div class="fa fa-trash"></div></button>';
             $data[] = $sub_array;
         }
 
@@ -27,36 +25,69 @@ switch ($_GET["op"]) {
             "iTotalDisplayRecords" => count($data),
             "aaData" => $data
         );
-
         echo json_encode($results);
-    break;
+        break;
 
     case "guardaryeditar":
-        // Si no hay ID o viene vacío, insertamos
-        if(empty($_POST["usuario_id"])){
-            $usuario->insert_usuario($_POST["user_nom"], $_POST["user_usuario"], $_POST["user_contra"]);
-        }else{
-            // Si viene ID, actualizamos
-            $usuario->update_usuario($_POST["usuario_id"], $_POST["user_nom"], $_POST["user_usuario"], $_POST["user_contra"]);
+        $usu_id = trim($_POST["usu_id"] ?? "");
+        $usu_nom = trim($_POST["usu_nom"] ?? "");
+        $usu_sesion = trim($_POST["usu_sesion"] ?? "");
+        $usu_clave = $_POST["usu_clave"] ?? "";
+
+        if (empty($usu_nom) || empty($usu_sesion) || (empty($usu_id) && empty($usu_clave))) {
+            echo json_encode(["status" => "error", "msg" => "Complete todos los campos obligatorios."]);
+            break;
         }
-    break;
+
+        if ($usuario->existe_usuario_sesion($usu_sesion, $usu_id)) {
+            echo json_encode(["status" => "error", "msg" => "El nombre de sesión ya está registrado."]);
+            break;
+        }
+
+        if (empty($usu_id)) {
+            $usuario->insert_usuario($usu_nom, $usu_sesion, $usu_clave);
+            echo json_encode(["status" => "ok", "msg" => "Usuario registrado correctamente."]);
+        } else {
+            $usuario->update_usuario($usu_id, $usu_nom, $usu_sesion, $usu_clave);
+            echo json_encode(["status" => "ok", "msg" => "Usuario actualizado correctamente."]);
+        }
+        break;
 
     case "mostrar":
-        $datos = $usuario->get_usuario_x_id($_POST["usuario_id"]);
-        if(is_array($datos) == true && count($datos) > 0){
-            foreach($datos as $row){
-                $output["usuario_id"] = $row["usuario_id"];
-                $output["user_nom"] = $row["user_nom"];
-                $output["user_usuario"] = $row["user_usuario"];
-                $output["user_contra"] = $row["user_contra"];
+        $datos = $usuario->get_usuario_x_id($_POST["usu_id"]);
+        if (is_array($datos) && count($datos) > 0) {
+            foreach ($datos as $row) {
+                $output["usu_id"] = $row["usu_id"];
+                $output["usu_nom"] = $row["usu_nom"];
+                $output["usu_sesion"] = $row["usu_sesion"];
             }
-            // CORREGIDO: Faltaba enviar la respuesta JSON para que el modal cargue los datos
             echo json_encode($output);
         }
-    break;
+        break;
 
     case "eliminar":
-        $usuario->delete_usuario($_POST["usuario_id"]);
-    break;
+        $usuario->delete_usuario($_POST["usu_id"]);
+        break;
+
+    case "login":
+        session_start();
+        $usu_sesion = trim($_POST["usu_sesion"] ?? "");
+        $usu_clave = $_POST["usu_clave"] ?? "";
+
+        if (empty($usu_sesion) || empty($usu_clave)) {
+            echo json_encode(["status" => "error", "msg" => "Ingrese usuario y contraseña."]);
+            break;
+        }
+
+        $datos = $usuario->login($usu_sesion);
+        if ($datos && password_verify($usu_clave, $datos["usu_clave"])) {
+            $_SESSION["usu_id"] = $datos["usu_id"];
+            $_SESSION["usu_nom"] = $datos["usu_nom"];
+            $_SESSION["usu_sesion"] = $datos["usu_sesion"];
+            echo json_encode(["status" => "ok"]);
+        } else {
+            echo json_encode(["status" => "error", "msg" => "Usuario o contraseña incorrectos, o usuario inactivo."]);
+        }
+        break;
 }
 ?>

@@ -119,7 +119,7 @@ class Producto extends Conectar
     public function update_product($prod_id, $prod_nom){
         $conectar=parent::conexion();
         parent::set_names();
-        $sql="UPDATE tb_producto
+        $sql="UPDATE tm_producto
             SET
                 prod_nom=?,
                 fech_modi=now()
@@ -130,6 +130,19 @@ class Producto extends Conectar
         $sql->bindValue(2, $prod_id);
         $sql->execute();
         return $resultado=$sql->fetchAll();
+    }
+    public function get_resumen_productos()
+    {
+        $conectar = parent::conexion();
+        parent::set_names();
+        $sql = "SELECT 
+                    SUM(CASE WHEN est = 1 THEN 1 ELSE 0 END) AS activos,
+                    SUM(CASE WHEN est = 0 THEN 1 ELSE 0 END) AS inactivos,
+                    COUNT(*) AS total
+                FROM tm_producto";
+        $stmt = $conectar->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 }
 

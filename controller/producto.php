@@ -1,5 +1,4 @@
 <?php
-
 require_once("../config/conexion.php");
 require_once("../model/Producto.php");
 
@@ -9,16 +8,13 @@ switch ($_GET["op"]) {
 
     case "listar":
         $datos = $producto->get_producto();
+        $data = array();
 
-        $data = Array();
-
-        foreach($datos as $row){
+        foreach ($datos as $row) {
             $sub_array = array();
-
             $sub_array[] = $row["prod_nom"];
-            $sub_array[] = '<button type="button" onClick="editar('.$row["prod_id"].');" id="'.$row["prod_id"].'" class="btn btn-outline-primary btn-icon"><div class="fa fa-edit"></div></button>';
-            $sub_array[] = '<button type="button" onClick="eliminar('.$row["prod_id"].');" id="'.$row["prod_id"].'" class="btn btn-outline-danger btn-icon"><div class="fa fa-trash"></div></button>';
-
+            $sub_array[] = '<button type="button" onClick="editar(' . $row["prod_id"] . ');" id="' . $row["prod_id"] . '" class="btn btn-outline-primary btn-icon"><div class="fa fa-edit"></div></button>';
+            $sub_array[] = '<button type="button" onClick="eliminar(' . $row["prod_id"] . ');" id="' . $row["prod_id"] . '" class="btn btn-outline-danger btn-icon"><div class="fa fa-trash"></div></button>';
             $data[] = $sub_array;
         }
 
@@ -30,32 +26,32 @@ switch ($_GET["op"]) {
         );
 
         echo json_encode($results);
-
-    break;
+        break;
 
     case "guardaryeditar":
-        $datos=$producto->get_producto_x_id($_POST["prod_id"]);
-        if(empty($_POST["prod_id"])){
-            if(is_array($datos)==true and count($datos)==0){
+        $datos = $producto->get_producto_x_id($_POST["prod_id"]);
+        if (empty($_POST["prod_id"])) {
+            if (is_array($datos) == true and count($datos) == 0) {
                 $producto->insert_product($_POST["prod_nom"]);
             }
-        }else{
-            $producto->update_product($_POST["prod_id"],$_POST["prod_nom"]);
+        } else {
+            $producto->update_product($_POST["prod_id"], $_POST["prod_nom"]);
         }
         break;
 
     case "mostrar":
-        $datos=$producto->get_producto_x_id($_POST["prod_id"]);
-        if(is_array($datos)==true and count($datos)>0){
-            foreach($datos as $row){
+        $datos = $producto->get_producto_x_id($_POST["prod_id"]);
+        if (is_array($datos) == true and count($datos) > 0) {
+            foreach ($datos as $row) {
                 $output["prod_id"] = $row["prod_id"];
                 $output["prod_nom"] = $row["prod_nom"];
             }
+            echo json_encode($output);
         }
         break;
 
     case "eliminar":
         $producto->delete_product($_POST["prod_id"]);
         break;
-    }
+}
 ?>
