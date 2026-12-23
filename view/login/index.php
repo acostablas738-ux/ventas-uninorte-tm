@@ -37,23 +37,6 @@ if (isset($_SESSION["usu_id"])) {
     <script src="../../public/lib/popper.js/popper.js"></script>
     <script src="../../public/lib/bootstrap/bootstrap.js"></script>
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-    <script>
-      $("#login_form").on("submit", function(e) {
-        e.preventDefault();
-        $.ajax({
-          url: "../../controller/usuario.php?op=login",
-          type: "POST",
-          data: $(this).serialize(),
-          dataType: "json",
-          success: function(res) {
-            if (res.status === "ok") {
-              window.location.href = "../HOME/";
-            } else {
-              swal.fire("Error de acceso", res.msg, "error");
-            }
-          }
-        });
-      });
-    </script>
+    <script src="login.js"></script>
   </body>
 </html>

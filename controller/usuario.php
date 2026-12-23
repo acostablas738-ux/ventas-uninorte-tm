@@ -70,7 +70,6 @@ switch ($_GET["op"]) {
         break;
 
     case "login":
-        session_start();
         $usu_sesion = trim($_POST["usu_sesion"] ?? "");
         $usu_clave = $_POST["usu_clave"] ?? "";
 
